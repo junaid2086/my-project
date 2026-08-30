@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>AI Sentiment Analytics | Junaid Ibrar</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #e2e8f0;
+      background:
+        radial-gradient(circle at top left, #1e40af, transparent 35%),
+        radial-gradient(circle at bottom right, #7c3aed, transparent 30%),
+        #020617;
+      min-height: 100vh;
+    }
+
+    header {
+      padding: 35px 20px;
+      text-align: center;
+      animation: fadeDown 0.8s ease;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 38px;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    header p {
+      color: #94a3b8;
+      margin: 10px 0;
+    }
+
+    .developer {
+      color: #60a5fa;
+      font-size: 14px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(10px);
+      transition: 0.3s;
+      animation: fadeUp 0.8s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: #60a5fa;
+      box-shadow: 0 10px 35px rgba(37, 99, 235, 0.25);
+    }
+
+    .card h3 {
+      margin: 0;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .number {
+      font-size: 34px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .blue {
+      color: #60a5fa;
+    }
+
+    .green {
+      color: #4ade80;
+    }
+
+    .red {
+      color: #f87171;
+    }
+
+    .yellow {
+      color: #facc15;
+    }
+
+    .panel {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 25px;
+      backdrop-filter: blur(12px);
+      animation: fadeUp 1s ease;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+    }
+
+    textarea {
+      width: 100%;
+      height: 150px;
+      resize: vertical;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: #020617;
+      color: white;
+      font-size: 16px;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 15px rgba(96, 165, 250, 0.2);
+    }
+
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(124, 58, 237, 0.35);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #result {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 12px;
+      background: #020617;
+      border: 1px solid #334155;
+      text-align: center;
+      min-height: 65px;
+    }
+
+    .loader {
+      width: 25px;
+      height: 25px;
+      border: 3px solid #334155;
+      border-top: 3px solid #60a5fa;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: auto;
+    }
+
+    .bar-container {
+      margin-top: 18px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      color: #cbd5e1;
+    }
+
+    .bar {
+      height: 12px;
+      background: #1e293b;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: 20px;
+      transition: width 1s ease;
+    }
+
+    .positive-bar {
+      background: linear-gradient(90deg, #16a34a, #4ade80);
+    }
+
+    .negative-bar {
+      background: linear-gradient(90deg, #dc2626, #f87171);
+    }
+
+    .neutral-bar {
+      background: linear-gradient(90deg, #ca8a04, #facc15);
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      padding: 25px;
+      font-size: 14px;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 800px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      header h1 {
+        font-size: 30px;
+      }
+    }
+
+    @media (max-width: 500px) {
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>AI Sentiment Analytics</h1>
+  <p>Intelligent Customer Feedback Dashboard</p>
+  <div class="developer">Developed by Junaid Ibrar</div>
+</header>
+
+<div class="container">
+
+  <div class="cards">
+
+    <div class="card">
+      <h3>Total Analyses</h3>
+      <div class="number blue" id="total">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Positive</h3>
+      <div class="number green" id="positive">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Negative</h3>
+      <div class="number red" id="negative">0</div>
+    </div>
+
+    <div class="card">
+      <h3>Neutral</h3>
+      <div class="number yellow" id="neutral">0</div>
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <h2>Analyze Customer Feedback</h2>
+
+    <p style="color:#94a3b8">
+      Enter feedback and let the AI model analyze its sentiment.
+    </p>
+
+    <textarea
+      id="feedback"
+      placeholder="Example: I really love this product!"
+    ></textarea>
+
+    <button onclick="analyze()">
+      ✨ Analyze with AI
+    </button>
+
+    <div id="result">
+      Your AI prediction will appear here.
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <h2>Sentiment Overview</h2>
+
+    <div class="bar-container">
+      <div class="bar-label">
+        <span>Positive</span>
+        <span id="positivePercent">0%</span>
+      </div>
+
+      <div class="bar">
+        <span id="positiveBar" class="positive-bar"></span>
+      </div>
+    </div>
+
+    <div class="bar-container">
+      <div class="bar-label">
+        <span>Negative</span>
+        <span id="negativePercent">0%</span>
+      </div>
+
+      <div class="bar">
+        <span id="negativeBar" class="negative-bar"></span>
+      </div>
+    </div>
+
+    <div class="bar-container">
+      <div class="bar-label">
+        <span>Neutral</span>
+        <span id="neutralPercent">0%</span>
+      </div>
+
+      <div class="bar">
+        <span id="neutralBar" class="neutral-bar"></span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<footer>
+  AI Sentiment Analysis System • Junaid Ibrar • Capstone Project
+</footer>
+
+<script>
+
+let total = 0;
+let positive = 0;
+let negative = 0;
+let neutral = 0;
+
+async function analyze() {
+
+  const text = document.getElementById("feedback").value;
+  const result = document.getElementById("result");
+
+  if (!text.trim()) {
+    result.innerHTML = "⚠️ Please enter customer feedback.";
+    return;
+  }
+
+  result.innerHTML = '<div class="loader"></div>';
+
+  try {
+
+    const response = await fetch(
+      "http://127.0.0.1:8000/predict",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          text: text
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    total++;
+
+    if (data.sentiment === "Positive") {
+      positive++;
+    } else if (data.sentiment === "Negative") {
+      negative++;
+    } else {
+      neutral++;
+    }
+
+    document.getElementById("total").innerText = total;
+    document.getElementById("positive").innerText = positive;
+    document.getElementById("negative").innerText = negative;
+    document.getElementById("neutral").innerText = neutral;
+
+    result.innerHTML =
+      "<strong>Sentiment:</strong> " + data.sentiment +
+      "<br><br>" +
+      "<strong>Confidence:</strong> " + data.confidence + "%";
+
+    updateBars();
+
+  } catch (error) {
+
+    result.innerHTML =
+      "❌ Backend connection error.";
+
+  }
+}
+
+function updateBars() {
+
+  if (total === 0) return;
+
+  const p = ((positive / total) * 100).toFixed(0);
+  const n = ((negative / total) * 100).toFixed(0);
+  const u = ((neutral / total) * 100).toFixed(0);
+
+  document.getElementById("positiveBar").style.width = p + "%";
+  document.getElementById("negativeBar").style.width = n + "%";
+  document.getElementById("neutralBar").style.width = u + "%";
+
+  document.getElementById("positivePercent").innerText = p + "%";
+  document.getElementById("negativePercent").innerText = n + "%";
+  document.getElementById("neutralPercent").innerText = u + "%";
+}
+
+</script>
+
+</body>
+</html>
